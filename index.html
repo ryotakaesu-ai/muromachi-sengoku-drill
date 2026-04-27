@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>室町・戦国 本番演習ドリル</title>
+<style>
+  :root {
+    --paper: #fafaf5;
+    --paper-edge: #e8e4d4;
+    --ink: #1a1a1a;
+    --ink-soft: #555;
+    --red-pen: #c8102e;
+    --blue-pen: #1d4380;
+    --highlight: #fff7a8;
+    --correct-bg: #e8f5e8;
+    --correct-border: #4a8c4a;
+    --wrong-bg: #fbe9e9;
+    --wrong-border: #c8102e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Mincho ProN", "YuMincho", "Yu Mincho", serif;
+    background:
+      linear-gradient(180deg, #f0ede0 0%, #e6e2d2 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 16px;
+    line-height: 1.7;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .book {
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    box-shadow:
+      0 4px 12px rgba(0,0,0,0.1),
+      0 0 0 1px rgba(255,255,255,0.6) inset;
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+  .book::before {
+    content: "";
+    position: absolute;
+    left: 38px; top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(200,16,46,0.2);
+    pointer-events: none;
+  }
+  .book::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 36px;
+    background: repeating-linear-gradient(0deg,
+      transparent 0 11px,
+      rgba(29,67,128,0.08) 11px 12px);
+    pointer-events: none;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 36px 20px 18px;
+    border-bottom: 2px double var(--ink);
+    margin: 0 24px 0;
+    position: relative;
+  }
+  header h1 {
+    font-size: 22px;
+    letter-spacing: 0.15em;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  header .sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.2em;
+  }
+  header .stamp {
+    position: absolute;
+    top: 30px; right: 24px;
+    border: 2px solid var(--red-pen);
+    color: var(--red-pen);
+    padding: 4px 10px;
+    font-size: 11px;
+    transform: rotate(-8deg);
+    letter-spacing: 0.15em;
+    font-weight: bold;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.5);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid var(--ink);
+    margin: 0 24px;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 14px 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink-soft);
+    border-right: 1px solid var(--paper-edge);
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .tab:last-child { border-right: none; }
+  .tab:hover { background: rgba(0,0,0,0.04); }
+  .tab.active {
+    color: var(--red-pen);
+    background: white;
+    font-weight: bold;
+    border-bottom: 3px solid var(--red-pen);
+    margin-bottom: -2px;
+  }
+
+  /* Content area */
+  .content {
+    padding: 24px 32px 48px 56px;
+    min-height: 50vh;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Section heading */
+  .section-h {
+    border-left: 6px solid var(--red-pen);
+    padding: 4px 0 4px 14px;
+    margin: 8px 0 18px;
+    font-size: 17px;
+    font-weight: bold;
+    color: var(--ink);
+    letter-spacing: 0.05em;
+  }
+  .section-desc {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    line-height: 1.8;
+  }
+
+  /* Term drill UI */
+  .drill-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .drill-controls select, .drill-controls button {
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 12px;
+    border: 1px solid var(--ink-soft);
+    background: white;
+    color: var(--ink);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .drill-controls button.primary {
+    background: var(--red-pen);
+    color: white;
+    border-color: var(--red-pen);
+    font-weight: bold;
+  }
+  .drill-stats {
+    display: flex;
+    gap: 18px;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    background: rgba(29,67,128,0.05);
+    border-left: 4px solid var(--blue-pen);
+    font-size: 13px;
+  }
+  .drill-stats span { color: var(--blue-pen); }
+  .drill-stats strong { color: var(--ink); font-size: 15px; }
+
+  /* Question card */
+  .qcard {
+    border: 1px solid var(--paper-edge);
+    background: white;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .qcard .qhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed var(--paper-edge);
+    padding-bottom: 8px;
+  }
+  .qcard .qno {
+    color: var(--red-pen);
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+  }
+  .qcard .qtag {
+    font-size: 11px;
+    background: var(--paper-edge);
+    color: var(--ink-soft);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .qcard .qtext {
+    font-size: 16px;
+    line-height: 1.9;
+    margin-bottom: 14px;
+  }
+  .qcard .qtext em {
+    font-style: normal;
+    border-bottom: 2px solid var(--red-pen);
+    padding-bottom: 1px;
+  }
+
+  .choices-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .choice {
+    background: white;
+    border: 1px solid var(--ink-soft);
+    padding: 10px 12px;
+    text-align: left;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+  .choice:hover { background: rgba(0,0,0,0.03); }
+  .choice .lbl {
+    display: inline-block;
+    width: 22px; height: 22px;
+    border: 1px solid var(--ink-soft);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    margin-right: 8px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: white;
+  }
+  .choice.correct { background: var(--correct-bg); border-color: var(--correct-border); }
+  .choice.correct .lbl { background: var(--correct-border); color: white; border-color: var(--correct-border); }
+  .choice.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); }
+  .choice.wrong .lbl { background: var(--wrong-border); color: white; border-color: var(--wrong-border); }
+  .choice.disabled { pointer-events: none; opacity: 0.85; }
+
+  .fill-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .fill-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 16px;
+    border: 1px solid var(--ink-soft);
+    border-radius: 4px;
+    background: white;
+  }
+  .fill-input:focus { outline: 2px solid var(--blue-pen); outline-offset: 1px; }
+  .fill-input.correct { background: var(--correct-bg); border-color: var(--correct-border); }
+  .fill-input.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); }
+
+  .btn {
+    background: var(--ink);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+  }
+  .btn:hover { background: #333; }
+  .btn.red { background: var(--red-pen); }
+  .btn.red:hover { background: #a30d24; }
+  .btn.blue { background: var(--blue-pen); }
+  .btn.blue:hover { background: #173a6e; }
+  .btn:disabled { background: #ccc; cursor: not-allowed; }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .feedback.ok {
+    background: var(--correct-bg);
+    border-left: 4px solid var(--correct-border);
+  }
+  .feedback.ng {
+    background: var(--wrong-bg);
+    border-left: 4px solid var(--wrong-border);
+  }
+  .feedback .label {
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .feedback.ok .label { color: var(--correct-border); }
+  .feedback.ng .label { color: var(--wrong-border); }
+  .feedback .ans { color: var(--ink); margin-top: 4px; }
+  .feedback .ans strong { color: var(--red-pen); }
+  .feedback .commentary {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    border-top: 1px dashed rgba(0,0,0,0.15);
+    padding-top: 8px;
+  }
+  .feedback .next-row { margin-top: 10px; text-align: right; }
+
+  /* Passage / 大問 */
+  .daimon {
+    border: 2px solid var(--ink);
+    background: white;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    border-radius: 2px;
+  }
+  .daimon h3 {
+    font-size: 16px;
+    color: var(--red-pen);
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    letter-spacing: 0.08em;
+  }
+  .passage {
+    background: rgba(255, 247, 168, 0.3);
+    padding: 16px 18px;
+    border-left: 4px solid var(--highlight);
+    font-size: 15px;
+    line-height: 2.0;
+    margin-bottom: 18px;
+    border-radius: 2px;
+  }
+  .passage .blank {
+    display: inline-block;
+    min-width: 60px;
+    padding: 0 4px;
+    border-bottom: 2px solid var(--red-pen);
+    color: var(--red-pen);
+    font-weight: bold;
+    text-align: center;
+  }
+  .passage u {
+    text-decoration: none;
+    border-bottom: 2px solid var(--blue-pen);
+  }
+
+  .submon {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--ink-soft);
+    background: rgba(0,0,0,0.02);
+    border-radius: 2px;
+  }
+  .submon .qno {
+    color: var(--red-pen);
+    font-weight: bold;
+    margin-right: 6px;
+  }
+  .submon .q {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .submon .blank-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .submon .blank-grid .input-with-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .submon .blank-grid label {
+    font-weight: bold;
+    color: var(--blue-pen);
+    min-width: 24px;
+  }
+  .submon .blank-grid input {
+    flex: 1;
+    padding: 6px 8px;
+    border: 1px solid var(--ink-soft);
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 14px;
+    background: white;
+  }
+  .submon textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--ink-soft);
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 60px;
+    background: white;
+  }
+
+  /* Result panel */
+  .summary {
+    background: white;
+    border: 2px double var(--ink);
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    border-radius: 4px;
+  }
+  .summary h3 { font-size: 16px; margin-bottom: 10px; color: var(--red-pen); }
+  .summary .grade {
+    font-size: 36px;
+    color: var(--red-pen);
+    font-weight: bold;
+    text-align: center;
+    margin: 10px 0;
+    border: 4px solid var(--red-pen);
+    padding: 10px 0;
+    letter-spacing: 0.05em;
+  }
+  .summary .meta {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .summary .comment {
+    background: rgba(255, 247, 168, 0.4);
+    padding: 12px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  /* Review list */
+  .review-list {
+    list-style: none;
+  }
+  .review-list li {
+    background: white;
+    border: 1px solid var(--paper-edge);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  .review-list li .num {
+    color: var(--red-pen);
+    font-weight: bold;
+    margin-right: 8px;
+  }
+  .review-list li .ans {
+    color: var(--blue-pen);
+    margin-left: 10px;
+    font-weight: bold;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 18px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--paper-edge);
+  }
+
+  @media (max-width: 600px) {
+    .content { padding: 18px 16px 32px 32px; }
+    .book::before { left: 22px; }
+    .choices-row { grid-template-columns: 1fr; }
+    header h1 { font-size: 18px; }
+    header .stamp { display: none; }
+    .qcard { padding: 14px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="book">
+  <header>
+    <h1>室町・戦国 本番演習ドリル</h1>
+    <div class="sub">中学入試・社会|問題集形式の本格演習</div>
+    <div class="stamp">演習用</div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-panel="p-terms">① 一問一答(53)</div>
+    <div class="tab" data-panel="p-passage">② 文章読解 大問</div>
+    <div class="tab" data-panel="p-essay">③ 記述演習</div>
+    <div class="tab" data-panel="p-review">④ 復習リスト</div>
+  </div>
+
+  <div class="content">
+
+    <!-- =========== ① 一問一答 =========== -->
+    <div class="panel active" id="p-terms">
+      <div class="section-h">学び直し① 一問一答ドリル</div>
+      <div class="section-desc">
+        重要用語53語を一問一答形式で出題します。「文章読解」の前にこのドリルで知識を定着させましょう。<br>
+        間違えた問題は ④復習リスト に自動で残ります。
+      </div>
+      <div class="drill-controls">
+        <label style="font-size:13px;color:var(--ink-soft);">出題:</label>
+        <select id="term-mode">
+          <option value="all">全53語(順番)</option>
+          <option value="shuffle">全53語(ランダム)</option>
+          <option value="cat-1">第1章 政治のしくみ(1-10)</option>
+          <option value="cat-2">第2章 経済・産業(11-29)</option>
+          <option value="cat-3">第3章 社会の変動(30-40)</option>
+          <option value="cat-4">第4章 戦国・文化(41-53)</option>
+          <option value="review">復習リストのみ</option>
+        </select>
+        <label style="font-size:13px;color:var(--ink-soft);">形式:</label>
+        <select id="term-fmt">
+          <option value="choice">4択</option>
+          <option value="fill">記述</option>
+          <option value="mix">ミックス</option>
+        </select>
+        <button class="primary" onclick="startTermDrill()">開始</button>
+      </div>
+      <div id="term-stats" class="drill-stats" style="display:none;"></div>
+      <div id="term-area"></div>
+    </div>
+
+    <!-- =========== ② 文章読解 =========== -->
+    <div class="panel" id="p-passage">
+      <div class="section-h">学び直し③ 文章読解 大問演習</div>
+      <div class="section-desc">
+        本番形式で4つの大問を出題。文章を読み、各設問に答えてください。<br>
+        全部解き終わったら採点ボタンで一括採点します。
+      </div>
+      <div class="drill-controls">
+        <select id="passage-select">
+          <option value="0">大問1 室町幕府の成立</option>
+          <option value="1">大問2 日明貿易と東アジア</option>
+          <option value="2">大問3 産業・経済と民衆の動き</option>
+          <option value="3">大問4 応仁の乱と戦国時代</option>
+        </select>
+        <button class="primary" onclick="loadPassage()">問題を読み込む</button>
+      </div>
+      <div id="passage-area"></div>
+    </div>
+
+    <!-- =========== ③ 記述演習 =========== -->
+    <div class="panel" id="p-essay">
+      <div class="section-h">記述演習(短文記述10問)</div>
+      <div class="section-desc">
+        中学入試で出る短文記述の練習です。模範解答と照らし合わせて、自分の言葉で説明できるか確認しましょう。
+      </div>
+      <div id="essay-area"></div>
+    </div>
+
+    <!-- =========== ④ 復習リスト =========== -->
+    <div class="panel" id="p-review">
+      <div class="section-h">間違えた問題リスト</div>
+      <div class="section-desc">
+        まちがえた一問一答が自動で蓄積されます。完璧になるまで繰り返し挑戦!<br>
+      </div>
+      <div id="review-area"></div>
+      <div style="margin-top:18px;text-align:right;">
+        <button class="btn" onclick="clearReview()">リストを全部消す</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>本番演習ドリル v1 ・ 進捗はこのブラウザに自動保存されます</footer>
+</div>
+
+<script>
+// ==================== 53 重要用語 ====================
+const TERMS = [
+  // 第1章 政治のしくみ
+  { n:1, term:"建武の新政", read:"けんむのしんせい", clue:"鎌倉幕府の滅亡後、1334年に後醍醐天皇が始めた、天皇中心の政治。", note:"武士の不満を招き2年で失敗。「二条河原落書」に風刺された。" },
+  { n:2, term:"足利尊氏", read:"あしかがたかうじ", clue:"後醍醐天皇の新政に反発し、1338年に京都で征夷大将軍となり室町幕府を開いた人物。", note:"「尊」の字は後醍醐天皇から賜ったもの。" },
+  { n:3, term:"吉野", read:"よしの", clue:"後醍醐天皇が逃れて南朝を開いた、奈良県の山あいの地。", note:"南北朝時代は1392年まで続いた。" },
+  { n:4, term:"守護大名", read:"しゅごだいみょう", clue:"鎌倉時代の守護が発展し、領国を直接支配するようになった大名。", note:"年貢の半分を取る半済の権利などで力をつけた。" },
+  { n:5, term:"足利義満", read:"あしかがよしみつ", clue:"南北朝を統一(1392)し、勘合貿易を始め、金閣寺を建てた3代将軍。", note:"「金は派手な義満」と覚える。" },
+  { n:6, term:"管領", read:"かんれい", clue:"室町幕府で将軍を補佐する最高職。細川・斯波・畠山が交代でついた。", note:"鎌倉=執権、室町=管領、江戸=老中 と整理。" },
+  { n:7, term:"政所", read:"まんどころ", clue:"室町幕府の中央機関の一つで、財政や領地のことを担当した。", note:"鎌倉幕府にも同名の機関があった。" },
+  { n:8, term:"鎌倉府", read:"かまくらふ", clue:"室町幕府が関東10か国を治めるために置いた機関。長官を鎌倉公方という。", note:"補佐役は関東管領(上杉氏)。" },
+  { n:9, term:"勘合", read:"かんごう", clue:"日明貿易で、倭寇と区別するために使われた合い札(証明書)。", note:"だから日明貿易=勘合貿易ともいう。1404年から。" },
+  { n:10, term:"生糸", read:"きいと", clue:"日明貿易で日本が明から大量に輸入した、絹織物の原料。", note:"江戸時代は逆に輸出品となる。" },
+
+  // 第2章 経済・産業
+  { n:11, term:"明銭", read:"みんせん", clue:"日明貿易で輸入された明の銅銭。永楽通宝など。", note:"鎌倉時代の宋銭との区別が大切。" },
+  { n:12, term:"堺", read:"さかい", clue:"大阪府にある、勘合貿易で栄え、町衆(会合衆)による自治が行われた港町。", note:"「東洋のベニス」とも呼ばれた。" },
+  { n:13, term:"博多", read:"はかた", clue:"福岡県にある、勘合貿易で栄え、年行司による自治が行われた港町。", note:"堺とセットで覚える。" },
+  { n:14, term:"木綿", read:"もめん", clue:"室町時代、朝鮮から輸入され、後に三河や河内などで栽培された繊維。", note:"江戸時代に大量生産される。" },
+  { n:15, term:"首里", read:"しゅり", clue:"15世紀に統一された琉球王国の都(現在の沖縄)。", note:"1429年に尚巴志が統一。" },
+  { n:16, term:"中継貿易", read:"ちゅうけいぼうえき", clue:"琉球王国が日本・中国・朝鮮・東南アジアの間に立ち、品物を仲介して利益を得た貿易。", note:"小さな島国が栄えた理由。" },
+  { n:17, term:"水車", read:"すいしゃ", clue:"室町時代に普及した、川の流れを利用して田に水を引き上げる道具。", note:"二毛作とともに農業を発展させた。" },
+  { n:18, term:"二毛作", read:"にもうさく", clue:"同じ田で年に2回、米と麦のように違う作物を作ること。", note:"二期作(同じ作物を2回)との区別が頻出。" },
+  { n:19, term:"宇治", read:"うじ", clue:"京都府の地名で、室町時代から茶の名産地として有名。", note:"今も宇治茶として残る。" },
+  { n:20, term:"紀伊", read:"きい", clue:"和歌山県にあたる旧国名。室町時代は綿や紙の名産地。", note:"高野山がある地としても有名。" },
+  { n:21, term:"甲斐", read:"かい", clue:"山梨県にあたる旧国名。武田氏の本拠地で、絹の名産地。", note:"武田信玄の本国。" },
+  { n:22, term:"絹", read:"きぬ", clue:"高級な織物の原料となる繊維。生糸を加工して作る。", note:"日明貿易の主要輸入品の一つ。" },
+  { n:23, term:"陶器", read:"とうき", clue:"瀬戸焼などに代表される焼き物。室町時代の特産品の一つ。", note:"瀬戸内海地域で発達。" },
+  { n:24, term:"六斎市", read:"ろくさいいち", clue:"月に6回開かれた定期市。鎌倉時代の三斎市から発展した。", note:"市の発展は商業の発達を表す。" },
+  { n:25, term:"問丸", read:"といまる", clue:"港で荷物の保管や運送を取り次いだ業者。", note:"「問屋」の前身。" },
+  { n:26, term:"馬借", read:"ばしゃく", clue:"馬の背に荷を乗せて陸上を運んだ運送業者。", note:"正長の土一揆は馬借の蜂起から始まった。" },
+  { n:27, term:"関所", read:"せきしょ", clue:"街道などに設けられ、通行人や物資から関銭(通行税)を取った場所。", note:"商業の妨げになるため戦国大名は徐々に廃止。" },
+  { n:28, term:"座", read:"ざ", clue:"商工業者が貴族や寺社の保護を受けて作った同業者組合。", note:"信長の楽市楽座で廃止される。" },
+  { n:29, term:"宋銭", read:"そうせん", clue:"鎌倉時代に日本に大量に輸入された中国の銅銭。", note:"室町時代の明銭と区別する。" },
+
+  // 第3章 社会の変動
+  { n:30, term:"酒屋", read:"さかや", clue:"酒造業を営みながら、お金も貸した室町時代の高利貸し。", note:"土倉と並び一揆の標的となった。" },
+  { n:31, term:"土倉", read:"どそう", clue:"質物を土の倉に保管し、お金を貸した室町時代の高利貸し。", note:"現代の質屋のような存在。" },
+  { n:32, term:"惣", read:"そう", clue:"室町時代、近畿地方を中心に発達した、農民の自治組織の村。", note:"漢字一字で答えさせる問題が頻出。" },
+  { n:33, term:"惣村", read:"そうそん", clue:"惣の正式名。掟(おきて)を作って違反者を罰した。", note:"自治の村。" },
+  { n:34, term:"寄合", read:"よりあい", clue:"惣村で、村の代表たちが集まって物事を決めた話し合い。", note:"今でいう自治会の起源。" },
+  { n:35, term:"正長の土一揆", read:"しょうちょうのどいっき", clue:"1428年、近江(滋賀県)の馬借から始まり近畿一円に広まった、徳政を要求した一揆。", note:"日本で最初の大規模な土一揆。" },
+  { n:36, term:"足利義政", read:"あしかがよしまさ", clue:"後継ぎ争いから応仁の乱を招き、銀閣寺を建てた8代将軍。", note:"政治家としては失格、文化人としては天才。" },
+  { n:37, term:"応仁の乱", read:"おうにんのらん", clue:"1467年から11年間続いた、将軍家の後継ぎ争いと管領家の対立に端を発する大乱。", note:"「人の世むなしい(1467)応仁の乱」。" },
+  { n:38, term:"山城の国一揆", read:"やましろのくにいっき", clue:"1485年、京都南部で武士と農民が守護大名を追放し、約8年間自治を行った一揆。", note:"国一揆の代表例。" },
+  { n:39, term:"加賀の一向一揆", read:"かがのいっこういっき", clue:"1488年、石川県で一向宗の信者が守護を倒し、約100年間自治を続けた一揆。", note:"「百姓の持ちたる国」と呼ばれた。" },
+  { n:40, term:"下剋上", read:"げこくじょう", clue:"下の身分の者が実力で上の者を倒す、戦国時代の風潮。", note:"応仁の乱以後、各地に広まった。" },
+
+  // 第4章 戦国・文化
+  { n:41, term:"今川", read:"いまがわ", clue:"駿河(静岡県)を本拠地とした戦国大名。義元が桶狭間で敗死した。", note:"今川仮名目録という分国法を制定。" },
+  { n:42, term:"武田", read:"たけだ", clue:"甲斐(山梨県)を本拠地とした戦国大名。信玄は風林火山の旗で有名。", note:"分国法は『甲州法度之次第』。" },
+  { n:43, term:"上杉", read:"うえすぎ", clue:"越後(新潟県)を本拠地とした戦国大名。謙信は武田信玄と川中島で戦った。", note:"もとは関東管領家の出。" },
+  { n:44, term:"毛利", read:"もうり", clue:"安芸(広島県)を本拠地とした戦国大名。元就は中国地方を統一した。", note:"3本の矢の逸話で有名。" },
+  { n:45, term:"分国法", read:"ぶんこくほう", clue:"戦国大名が独自に領国を治めるために定めた法律。", note:"代表例:『甲州法度之次第』『塵芥集』『今川仮名目録』。" },
+  { n:46, term:"町衆", read:"まちしゅう", clue:"応仁の乱で焼けた京都を、自治で復興させた町人たち。", note:"祇園祭の復活を支えた。" },
+  { n:47, term:"祇園祭", read:"ぎおんまつり", clue:"応仁の乱で中断していたが、1500年に町衆の力で復活した京都の祭り。", note:"自治都市・京都の象徴。" },
+  { n:48, term:"北山", read:"きたやま", clue:"足利義満の時代、公家文化と武家文化が融合した華やかな文化。", note:"代表は金閣寺・能。" },
+  { n:49, term:"能", read:"のう", clue:"観阿弥・世阿弥父子が大成し、足利義満に保護された芸能。", note:"間に演じる喜劇は狂言。" },
+  { n:50, term:"東山", read:"ひがしやま", clue:"足利義政の時代、武家文化と禅宗の影響を受けた、簡素で落ち着いた文化。", note:"代表は銀閣寺・水墨画。" },
+  { n:51, term:"書院造", read:"しょいんづくり", clue:"畳・障子・床の間・違い棚を備えた、銀閣寺東求堂などの建築様式。", note:"現代の和室の原型。" },
+  { n:52, term:"雪舟", read:"せっしゅう", clue:"明に渡って学び、日本の水墨画を大成した室町時代の僧。", note:"代表作『秋冬山水図』『天橋立図』。" },
+  { n:53, term:"御伽草子", read:"おとぎぞうし", clue:"室町時代に作られた、絵入りの民衆向け短編物語の総称。", note:"『一寸法師』『浦島太郎』など。" }
+];
+
+// Distractor pool for choice questions (well-known similar terms)
+const DISTRACTORS = [
+  "建武の新政","足利尊氏","吉野","守護大名","地頭","足利義満","足利義政","足利尊氏",
+  "管領","執権","老中","関白","征夷大将軍","政所","問注所","侍所","鎌倉府","六波羅探題",
+  "勘合","朱印","生糸","綿花","明銭","宋銭","和同開珎","堺","博多","平戸","長崎",
+  "木綿","絹","首里","那覇","中継貿易","南蛮貿易","水車","風車","二毛作","二期作","三毛作",
+  "宇治","紀伊","甲斐","信濃","絹","麻","陶器","漆器","六斎市","三斎市","朝市",
+  "問丸","馬借","車借","飛脚","関所","宿駅","座","株仲間","ギルド","宋銭","明銭",
+  "酒屋","土倉","質屋","惣","名","荘園","惣村","郷村","寄合","評定衆",
+  "正長の土一揆","応仁の乱","山城の国一揆","加賀の一向一揆","島原の乱","下剋上","公武合体",
+  "今川","武田","上杉","毛利","北条","織田","分国法","御成敗式目","武家諸法度",
+  "町衆","国人","地侍","祇園祭","葵祭","北山","東山","桃山","能","狂言","歌舞伎","書院造",
+  "寝殿造","数寄屋造","雪舟","狩野永徳","千利休","御伽草子","枕草子","風姿花伝"
+];
+
+// ==================== 大問4題 ====================
+const PASSAGES = [
+  {
+    title: "大問1 室町幕府の成立",
+    passage: "1333年、鎌倉幕府がほろびると、{A}天皇は天皇中心の新しい政治を始め、これを年号にちなんで{B}の新政とよんだ。しかし、武士の働きをほとんど認めず公家を重んじる政治であったため、武士の不満が高まり、わずか2年でくずれた。1336年、{C}は京都に新しい天皇を立て、1338年に征夷大将軍となって幕府を開いた。一方、後醍醐天皇は奈良の{D}に逃れて南朝を開き、京都の北朝と対立した。約60年続いた南北朝の動乱は、3代将軍足利義満のときに統一された。地方では、それまでの{E}が領国を直接支配するようになり、勢力を強めた。",
+    blanks: { A:"後醍醐", B:"建武", C:"足利尊氏", D:"吉野", E:"守護大名" },
+    blank_alts: { A:["ごだいご"], B:["けんむ"], C:["あしかがたかうじ","尊氏"], D:["よしの"], E:["しゅごだいみょう"] },
+    sub: [
+      { type:"choice", q:"南北朝の動乱は約何年続いたか。", choices:["約20年","約40年","約60年","約80年"], ans:2,
+        explain:"1336年(尊氏が新天皇擁立)から1392年(義満による統一)まで、約56〜60年続いた。" },
+      { type:"choice", q:"建武の新政が短期間で失敗した理由として最も適切なものはどれか。", choices:["元の襲来があったから","武士の働きを認めず公家中心の政治をしたから","農民の一揆が続発したから","天皇が病気で亡くなったから"], ans:1,
+        explain:"武士たちは『鎌倉幕府を倒したのに、ご褒美が公家ばかり』と不満を爆発させた。" },
+      { type:"choice", q:"室町幕府の機関と役割の組み合わせとして正しいものはどれか。", choices:["管領 — 関東を支配する","政所 — 財政や領地を担当する","侍所 — 訴訟を担当する","鎌倉府 — 京都の警備を担当する"], ans:1,
+        explain:"政所=財政/侍所=御家人の統制/問注所=訴訟/鎌倉府=関東支配。役割を取り違えやすい。" },
+      { type:"fill", q:"南北朝の統一は何年か。西暦を答えよ。", ans:"1392", alts:["1392年"], explain:"「いざ国(1392)まとめる足利義満」で覚える。" },
+      { type:"choice", q:"次のうち、足利義満が行ったことを2つ選んだ組み合わせとして正しいものはどれか。\nア:勘合貿易の開始 イ:御成敗式目の制定 ウ:南北朝統一 エ:鎌倉幕府の創設", choices:["ア・イ","ア・ウ","イ・エ","ウ・エ"], ans:1,
+        explain:"御成敗式目は鎌倉時代(北条泰時)。鎌倉幕府の創設は源頼朝。義満は『勘合貿易・南北朝統一・金閣寺』の3点セット。" }
+    ]
+  },
+  {
+    title: "大問2 日明貿易と東アジア",
+    passage: "14世紀半ば、朝鮮半島や中国の沿岸では日本人を中心とした海賊である{A}が活動していた。明はこれを禁じるよう日本に求め、3代将軍足利義満は1404年から明との貿易を始めた。この貿易では、海賊船と正式な貿易船を区別するために{B}という合い札が用いられたため、{B}貿易ともよばれる。貿易の港となったのは大阪府の{C}と福岡県の博多であり、明からは生糸・絹織物・陶磁器・書物のほか、銅銭である{D}が大量に輸入された。一方、同じころ沖縄では1429年に尚巴志が三山を統一し、首里を都とする{E}王国が成立して、東アジアの中継貿易で栄えた。",
+    blanks: { A:"倭寇", B:"勘合", C:"堺", D:"明銭", E:"琉球" },
+    blank_alts: { A:["わこう"], B:["かんごう"], C:["さかい"], D:["みんせん","永楽通宝"], E:["りゅうきゅう"] },
+    sub: [
+      { type:"choice", q:"日明貿易が始まったのは何世紀のことか。", choices:["13世紀","14世紀","15世紀","16世紀"], ans:2,
+        explain:"1404年なので15世紀初頭。「14世紀の倭寇」と「15世紀の勘合貿易」の境目を意識。" },
+      { type:"choice", q:"日明貿易の輸入品として正しい組み合わせはどれか。", choices:["生糸・銅銭・陶磁器","刀・銅・硫黄","茶・絹・木綿","鉄砲・キリスト教書物・じゃがいも"], ans:0,
+        explain:"日本は『原料・武器』を輸出し、『加工品・銅銭』を輸入した。" },
+      { type:"fill", q:"琉球王国の都の名前を漢字で答えよ。", ans:"首里", alts:["しゅり"], explain:"沖縄県那覇市の首里城がそれ。" },
+      { type:"choice", q:"琉球王国が栄えた理由として最も適切なものはどれか。", choices:["金が大量に採れたから","日本・中国・朝鮮・東南アジアをつなぐ中継貿易を行ったから","強大な軍事力を持っていたから","明から特別に保護されていたから"], ans:1,
+        explain:"小さな島国でも『つなぎ役』として大きな利益を得た。" },
+      { type:"essay", q:"勘合という合い札がなぜ必要だったか、簡潔に説明しなさい(20〜30字)。", model:"倭寇と正式な貿易船を区別するため。", keywords:["倭寇","区別"],
+        explain:"『海賊』『正式な』『区別』のキーワードが入っていればOK。" }
+    ]
+  },
+  {
+    title: "大問3 産業・経済と民衆の動き",
+    passage: "室町時代には、農業では米と麦などを同じ田で年2回作る{A}が広まり、田に水を引くための{B}も普及して、収穫量が増えた。商業も発達し、月に6回開かれる{C}が各地に立つようになった。商工業者は同業者の組合である{D}を作り、貴族や寺社の保護を受けながら営業を独占した。運送では、港の{E}や陸の馬借が活躍した。お金が広く流通する一方で、酒屋や{F}とよばれる高利貸しが農民を苦しめたため、農民は自治組織である惣を作って結束し、ときに{G}を起こして借金の帳消し(徳政)を求めた。1428年に近江から起きた{H}は、その代表である。",
+    blanks: { A:"二毛作", B:"水車", C:"六斎市", D:"座", E:"問丸", F:"土倉", G:"土一揆", H:"正長の土一揆" },
+    blank_alts: { A:["にもうさく"], B:["すいしゃ"], C:["ろくさいいち"], D:["ざ"], E:["といまる"], F:["どそう"], G:["どいっき","つちいっき"], H:["しょうちょうのどいっき","正長元年の土一揆"] },
+    sub: [
+      { type:"choice", q:"高利貸しを営んだ業者の組み合わせとして正しいものはどれか。", choices:["問丸と馬借","酒屋と土倉","座と関所","惣と寄合"], ans:1,
+        explain:"酒屋・土倉は土一揆の標的になった。" },
+      { type:"essay", q:"徳政令とは何か、簡潔に説明しなさい(15字以内)。", model:"借金を帳消しにする命令。", keywords:["借金","帳消し"],
+        explain:"鎌倉時代の永仁の徳政令(1297)もあわせて押さえる。" },
+      { type:"choice", q:"二毛作と二期作の説明として正しいものはどれか。", choices:["どちらも同じ意味である","二毛作は同じ作物を年2回作ること","二期作は違う作物を年2回作ること","二毛作は違う作物を年2回、二期作は同じ作物を年2回作ること"], ans:3,
+        explain:"『毛』=種類が違う、と覚える。沖縄の米の二期作と区別。" },
+      { type:"choice", q:"惣の運営に関する説明として正しいものはどれか。", choices:["将軍が任命した役人が運営した","村の代表たちが寄合で話し合って運営した","守護大名が直接支配した","商人が代表となって運営した"], ans:1,
+        explain:"自治の村=寄合で意思決定。今の自治会のルーツ。" },
+      { type:"choice", q:"次のうち、土一揆・国一揆・一向一揆の説明として誤っているものはどれか。", choices:["土一揆は農民が借金帳消しを要求した一揆である","国一揆は武士と農民が地域の自治を求めた一揆である","一向一揆は浄土真宗(一向宗)の信者が起こした一揆である","応仁の乱は農民が起こした一揆である"], ans:3,
+        explain:"応仁の乱は『一揆』ではなく、将軍家の後継ぎ争いから起きた大名同士の戦争。" }
+    ]
+  },
+  {
+    title: "大問4 応仁の乱と戦国時代",
+    passage: "1467年、8代将軍{A}の後継ぎをめぐる争いに、管領家の細川氏と山名氏の対立が結びつき、京都を主戦場とする大乱が起きた。これを{B}という。乱は11年続き、京都は焼け野原になった。乱の後、幕府の権威は失われ、各地で家臣が主君を倒したり、農民が大名を倒したりする{C}の風潮が広まった。実力で領国を支配するようになったこれらの大名を{D}とよび、彼らは家臣や領民を統制するため独自の{E}を制定した。代表例には甲斐の武田氏の『甲州法度之次第』などがある。一方、京都では商工業者である{F}が町を運営し、中断していた{G}祭を1500年に復活させた。",
+    blanks: { A:"足利義政", B:"応仁の乱", C:"下剋上", D:"戦国大名", E:"分国法", F:"町衆", G:"祇園" },
+    blank_alts: { A:["あしかがよしまさ","義政"], B:["おうにんのらん"], C:["げこくじょう"], D:["せんごくだいみょう"], E:["ぶんこくほう"], F:["まちしゅう"], G:["ぎおん"] },
+    sub: [
+      { type:"choice", q:"応仁の乱が始まった年として正しいものはどれか。", choices:["1428年","1467年","1485年","1488年"], ans:1,
+        explain:"『人の世むなしい(1467)応仁の乱』。1428=正長の土一揆/1485=山城/1488=加賀。" },
+      { type:"choice", q:"戦国大名と本拠地の組み合わせとして誤っているものはどれか。", choices:["武田氏 — 甲斐(山梨)","今川氏 — 駿河(静岡)","上杉氏 — 越後(新潟)","毛利氏 — 越前(福井)"], ans:3,
+        explain:"毛利氏の本拠地は安芸(広島)。越前は朝倉氏。" },
+      { type:"essay", q:"分国法とはどのような法律か、20〜30字で説明しなさい。", model:"戦国大名が領国の家臣や農民を統制するために独自に定めた法律。", keywords:["戦国大名","領国","独自","家臣"],
+        explain:"『誰が・誰を・何のために』を含めて書く。" },
+      { type:"fill", q:"加賀の一向一揆は、何という宗派の信者によって起こされたか。漢字で答えよ。", ans:"浄土真宗", alts:["一向宗","じょうどしんしゅう"],
+        explain:"開祖は親鸞(鎌倉時代)。一向宗ともよばれた。" },
+      { type:"fill", q:"加賀の一向一揆と山城の国一揆は、それぞれ何年に始まったか。", ans:"加賀:1488 山城:1485", alts:["1485","1488","加賀1488 山城1485"],
+        explain:"1485(国一揆) → 1488(一向一揆)。応仁の乱(1467)の後の出来事。",
+        flexible: true }
+    ]
+  }
+];
+
+// ==================== 記述演習 ====================
+const ESSAYS = [
+  { q:"建武の新政が2年で失敗した理由を、武士の立場から説明しなさい(30字程度)。",
+    model:"武士の働きを認めず、公家中心の政治を行ったため、武士の不満が高まったから。",
+    keywords:["武士","公家","不満"] },
+  { q:"勘合という札が貿易で使われた理由を、簡潔に説明しなさい(20字程度)。",
+    model:"倭寇と正式な貿易船を区別するため。",
+    keywords:["倭寇","区別"] },
+  { q:"二毛作と二期作のちがいを書きなさい。",
+    model:"二毛作は同じ田で1年に2回ちがう作物を作ること、二期作は同じ作物を年2回作ること。",
+    keywords:["違う","同じ","2回"] },
+  { q:"室町時代に座が作られた目的を簡潔に書きなさい。",
+    model:"貴族や寺社の保護を受けて、特定の商品を独占的に売る権利を得るため。",
+    keywords:["保護","独占"] },
+  { q:"徳政令とは何か、15字以内で答えなさい。",
+    model:"借金を帳消しにする命令。",
+    keywords:["借金","帳消し"] },
+  { q:"加賀の一向一揆が「百姓の持ちたる国」とよばれた理由を説明しなさい。",
+    model:"一向宗の信者である武士や農民らが守護大名を倒し、約100年間自治を続けたから。",
+    keywords:["一向宗","守護","自治"] },
+  { q:"応仁の乱の主な原因を2つ書きなさい。",
+    model:"8代将軍足利義政の後継ぎ争いと、管領家(細川と山名)の対立。",
+    keywords:["義政","後継","管領"] },
+  { q:"下剋上とはどのような風潮か、簡潔に説明しなさい。",
+    model:"下の身分の者が、実力で上の身分の者を倒す風潮。",
+    keywords:["下","上","実力"] },
+  { q:"分国法とは何か、その目的も含めて20〜30字で説明しなさい。",
+    model:"戦国大名が、家臣や領民を統制するために独自に定めた法律。",
+    keywords:["戦国大名","家臣","独自"] },
+  { q:"祇園祭が応仁の乱の後に復活できた理由を説明しなさい。",
+    model:"京都の自治を支えた町衆が、祭りを復活させたから。",
+    keywords:["町衆","自治"] }
+];
+
+// ==================== STATE ====================
+const STORE_KEY = 'mq_drill_v1';
+let state = loadState();
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { wrong:{}, essayDone:{} }; }
+  catch(e) { return { wrong:{}, essayDone:{} }; }
+}
+function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+// ==================== TAB SWITCH ====================
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.panel).classList.add('active');
+    if (t.dataset.panel === 'p-essay') renderEssays();
+    if (t.dataset.panel === 'p-review') renderReview();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+});
+
+// ==================== UTILITIES ====================
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function normalize(s) {
+  return (s || '').replace(/[\s　]/g, '').toLowerCase();
+}
+function pickDistractors(correct, n) {
+  const pool = DISTRACTORS.filter(d => d !== correct);
+  return shuffle(pool).slice(0, n);
+}
+
+// ==================== ① TERM DRILL ====================
+let drill = null;
+
+function startTermDrill() {
+  const mode = document.getElementById('term-mode').value;
+  const fmt = document.getElementById('term-fmt').value;
+  let pool = TERMS.slice();
+  if (mode === 'cat-1') pool = TERMS.slice(0, 10);
+  else if (mode === 'cat-2') pool = TERMS.slice(10, 29);
+  else if (mode === 'cat-3') pool = TERMS.slice(29, 40);
+  else if (mode === 'cat-4') pool = TERMS.slice(40);
+  else if (mode === 'review') pool = TERMS.filter(t => state.wrong[t.n]);
+  if (mode === 'shuffle' || mode === 'review') pool = shuffle(pool);
+  if (pool.length === 0) {
+    document.getElementById('term-area').innerHTML = '<div style="padding:20px;text-align:center;color:var(--ink-soft);">復習リストは空です。よくできました!</div>';
+    document.getElementById('term-stats').style.display = 'none';
+    return;
+  }
+  drill = { pool, fmt, idx:0, correct:0, wrong:0 };
+  document.getElementById('term-stats').style.display = '';
+  renderTerm();
+}
+
+function renderTerm() {
+  if (!drill) return;
+  if (drill.idx >= drill.pool.length) {
+    finishTermDrill();
+    return;
+  }
+  const t = drill.pool[drill.idx];
+  const stats = document.getElementById('term-stats');
+  stats.innerHTML = `
+    <span>進捗: <strong>${drill.idx + 1} / ${drill.pool.length}</strong></span>
+    <span style="color:var(--correct-border)">正解: <strong>${drill.correct}</strong></span>
+    <span style="color:var(--wrong-border)">不正解: <strong>${drill.wrong}</strong></span>
+  `;
+  // Decide format
+  let fmt = drill.fmt;
+  if (fmt === 'mix') fmt = Math.random() < 0.5 ? 'choice' : 'fill';
+
+  const area = document.getElementById('term-area');
+  let html = `<div class="qcard" id="qc">
+    <div class="qhead">
+      <span class="qno">用語 No.${t.n}</span>
+      <span class="qtag">${fmt === 'choice' ? '4択' : '記述'}</span>
+    </div>
+    <div class="qtext">${t.clue}</div>`;
+  if (fmt === 'choice') {
+    const choices = shuffle([t.term, ...pickDistractors(t.term, 3)]);
+    const correctIdx = choices.indexOf(t.term);
+    html += '<div class="choices-row">';
+    choices.forEach((c, i) => {
+      html += `<button class="choice" data-i="${i}"><span class="lbl">${'アイウエ'[i]}</span>${c}</button>`;
+    });
+    html += '</div>';
+    area.innerHTML = html + '</div>';
+    document.querySelectorAll('#qc .choice').forEach(b => {
+      b.onclick = () => answerTermChoice(parseInt(b.dataset.i), correctIdx, t);
+    });
+  } else {
+    html += `<div class="fill-row">
+      <input class="fill-input" id="t-input" placeholder="ここに用語を入力" autocomplete="off" />
+      <button class="btn red" onclick="answerTermFill()">答える</button>
+    </div></div>`;
+    area.innerHTML = html;
+    const inp = document.getElementById('t-input');
+    inp.focus();
+    inp.onkeydown = (e) => { if (e.key === 'Enter') answerTermFill(); };
+  }
+}
+
+function answerTermChoice(idx, correctIdx, t) {
+  const btns = document.querySelectorAll('#qc .choice');
+  btns.forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i === correctIdx) b.classList.add('correct');
+    if (i === idx && idx !== correctIdx) b.classList.add('wrong');
+  });
+  showTermFeedback(idx === correctIdx, t);
+}
+
+function answerTermFill() {
+  const t = drill.pool[drill.idx];
+  const v = document.getElementById('t-input').value.trim();
+  const ok = normalize(v) === normalize(t.term) || normalize(v) === normalize(t.read);
+  const inp = document.getElementById('t-input');
+  inp.disabled = true;
+  inp.classList.add(ok ? 'correct' : 'wrong');
+  showTermFeedback(ok, t);
+}
+
+function showTermFeedback(ok, t) {
+  if (ok) { drill.correct++; if (state.wrong[t.n]) delete state.wrong[t.n]; }
+  else { drill.wrong++; state.wrong[t.n] = { term:t.term, clue:t.clue }; }
+  saveState();
+  const fb = document.createElement('div');
+  fb.className = 'feedback ' + (ok ? 'ok' : 'ng');
+  fb.innerHTML = `
+    <div class="label">${ok ? '◯ 正解!' : '× 不正解'}</div>
+    <div class="ans">答え: <strong>${t.term}</strong>(${t.read})</div>
+    <div class="commentary">📝 ${t.note}</div>
+    <div class="next-row"><button class="btn" onclick="nextTerm()">次へ →</button></div>
+  `;
+  document.getElementById('qc').appendChild(fb);
+  fb.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function nextTerm() {
+  drill.idx++;
+  renderTerm();
+}
+
+function finishTermDrill() {
+  const ratio = drill.correct / drill.pool.length;
+  let comment = '';
+  if (ratio >= 0.9) comment = '完璧に近い! この単元は<strong>得点源</strong>になります。';
+  else if (ratio >= 0.7) comment = 'いい感じ。間違えたものは<strong>復習リスト</strong>でもう一度!';
+  else comment = '基礎の取りこぼしがありそう。<strong>もう1周</strong>して用語を固めよう。';
+  document.getElementById('term-area').innerHTML = `
+    <div class="summary">
+      <h3>📊 ドリル結果</h3>
+      <div class="grade">${drill.correct} / ${drill.pool.length}</div>
+      <div class="meta">正答率 ${Math.round(ratio * 100)}%</div>
+      <div class="comment">${comment}</div>
+    </div>
+    <div style="text-align:center;margin-top:14px;">
+      <button class="btn red" onclick="startTermDrill()">もう一度</button>
+      <button class="btn" onclick="document.querySelector('[data-panel=p-review]').click()">復習リストを見る</button>
+    </div>
+  `;
+}
+
+// ==================== ② PASSAGE ====================
+function loadPassage() {
+  const idx = parseInt(document.getElementById('passage-select').value);
+  const p = PASSAGES[idx];
+  let html = `<div class="daimon"><h3>${p.title}</h3>`;
+  // Build passage with input fields
+  let pt = p.passage;
+  Object.keys(p.blanks).forEach(letter => {
+    pt = pt.replace('{' + letter + '}', `<span class="blank"><input data-blank="${letter}" style="width:90px;border:none;background:transparent;border-bottom:2px solid var(--red-pen);text-align:center;font-family:inherit;font-size:15px;color:var(--red-pen);font-weight:bold;" /></span>`);
+  });
+  html += `<div class="passage">${pt}</div>`;
+  // Sub questions
+  p.sub.forEach((s, i) => {
+    html += `<div class="submon"><div class="q"><span class="qno">問${i + 2}</span>${s.q.replace(/\n/g, '<br>')}</div>`;
+    if (s.type === 'choice') {
+      html += '<div class="choices-row">';
+      s.choices.forEach((c, j) => {
+        html += `<button class="choice" data-sub="${i}" data-c="${j}"><span class="lbl">${'アイウエ'[j]}</span>${c}</button>`;
+      });
+      html += '</div>';
+    } else if (s.type === 'fill') {
+      html += `<div class="fill-row"><input class="fill-input" data-sub="${i}" data-type="fill" placeholder="答えを入力" /></div>`;
+    } else if (s.type === 'essay') {
+      html += `<textarea data-sub="${i}" data-type="essay" placeholder="自分の言葉で答えよう"></textarea>`;
+    }
+    html += '</div>';
+  });
+  html += `<div style="margin-top:18px;text-align:center;">
+    <button class="btn red" onclick="gradePassage(${idx})">採点する</button>
+  </div></div>`;
+  document.getElementById('passage-area').innerHTML = html;
+  // Click handlers for sub choices: only highlight, store
+  let chosen = {};
+  document.querySelectorAll('#passage-area .submon .choice').forEach(b => {
+    b.onclick = () => {
+      const sub = b.dataset.sub;
+      // unselect siblings
+      document.querySelectorAll(`#passage-area .submon .choice[data-sub="${sub}"]`).forEach(x => {
+        x.style.background = 'white';
+        x.style.borderColor = 'var(--ink-soft)';
+      });
+      b.style.background = 'rgba(29,67,128,0.1)';
+      b.style.borderColor = 'var(--blue-pen)';
+      b.dataset.selected = '1';
+      // clear selected from siblings
+      document.querySelectorAll(`#passage-area .submon .choice[data-sub="${sub}"]`).forEach(x => {
+        if (x !== b) delete x.dataset.selected;
+      });
+    };
+  });
+}
+
+function gradePassage(idx) {
+  const p = PASSAGES[idx];
+  let total = 0, correct = 0;
+  let detail = '<h3>📋 採点結果</h3>';
+  // 問1: blanks
+  detail += '<div style="margin-bottom:14px;"><strong>問1 文中の空欄</strong><br>';
+  let blankOk = 0, blankTotal = 0;
+  Object.keys(p.blanks).forEach(letter => {
+    blankTotal++;
+    const inp = document.querySelector(`#passage-area input[data-blank="${letter}"]`);
+    const v = inp ? inp.value.trim() : '';
+    const correctAns = p.blanks[letter];
+    const alts = p.blank_alts[letter] || [];
+    const isOk = normalize(v) === normalize(correctAns) || alts.some(a => normalize(v) === normalize(a));
+    if (isOk) { blankOk++; inp.style.color = 'var(--correct-border)'; inp.style.borderColor = 'var(--correct-border)'; }
+    else { inp.style.color = 'var(--wrong-border)'; inp.style.borderColor = 'var(--wrong-border)'; }
+    detail += `<span style="display:inline-block;margin:2px 8px;font-size:13px;">${letter}: ${isOk ? '◯' : '×'} <strong style="color:var(--blue-pen);">${correctAns}</strong>` + (!isOk && v ? ` <span style="color:var(--ink-soft);">(自分:${v || '無回答'})</span>` : '') + `</span>`;
+  });
+  detail += '</div>';
+  total += blankTotal;
+  correct += blankOk;
+  // sub questions
+  p.sub.forEach((s, i) => {
+    total++;
+    let ok = false;
+    let userVal = '';
+    if (s.type === 'choice') {
+      const sel = document.querySelector(`#passage-area .submon .choice[data-sub="${i}"][data-selected="1"]`);
+      if (sel) {
+        const c = parseInt(sel.dataset.c);
+        userVal = s.choices[c];
+        ok = c === s.ans;
+        // mark
+        document.querySelectorAll(`#passage-area .submon .choice[data-sub="${i}"]`).forEach(b => {
+          b.classList.add('disabled');
+          const ci = parseInt(b.dataset.c);
+          if (ci === s.ans) b.classList.add('correct');
+          if (ci === c && c !== s.ans) b.classList.add('wrong');
+        });
+      }
+      detail += `<div style="margin-bottom:10px;"><strong>問${i + 2}</strong> ${ok ? '◯' : '×'} 答: <span style="color:var(--blue-pen);">${'アイウエ'[s.ans]} ${s.choices[s.ans]}</span><div style="font-size:13px;color:var(--ink-soft);margin-top:3px;">${s.explain}</div></div>`;
+    } else if (s.type === 'fill') {
+      const inp = document.querySelector(`#passage-area input[data-sub="${i}"][data-type="fill"]`);
+      const v = inp ? inp.value.trim() : '';
+      userVal = v;
+      const alts = s.alts || [];
+      ok = normalize(v) === normalize(s.ans) || alts.some(a => normalize(v) === normalize(a));
+      if (s.flexible) {
+        // partial: count if any alt matches
+        ok = ok || alts.some(a => v.includes(a));
+      }
+      if (inp) inp.classList.add(ok ? 'correct' : 'wrong');
+      detail += `<div style="margin-bottom:10px;"><strong>問${i + 2}</strong> ${ok ? '◯' : '×'} 答: <span style="color:var(--blue-pen);">${s.ans}</span> ${!ok && v ? `<span style="color:var(--ink-soft);font-size:13px;">(自分:${v})</span>` : ''}<div style="font-size:13px;color:var(--ink-soft);margin-top:3px;">${s.explain}</div></div>`;
+    } else if (s.type === 'essay') {
+      const ta = document.querySelector(`#passage-area textarea[data-sub="${i}"]`);
+      const v = ta ? ta.value.trim() : '';
+      userVal = v;
+      const matched = (s.keywords || []).filter(k => v.includes(k));
+      ok = matched.length >= Math.ceil((s.keywords || []).length * 0.6) && v.length >= 10;
+      if (ta) {
+        ta.style.borderColor = ok ? 'var(--correct-border)' : 'var(--wrong-border)';
+        ta.style.background = ok ? 'var(--correct-bg)' : 'var(--wrong-bg)';
+      }
+      detail += `<div style="margin-bottom:10px;"><strong>問${i + 2}</strong> ${ok ? '◯ 合格' : '△ 模範解答を確認'}<div style="margin-top:4px;font-size:13px;"><strong style="color:var(--blue-pen);">模範解答:</strong> ${s.model}</div><div style="font-size:13px;color:var(--ink-soft);margin-top:3px;">キーワード一致: ${matched.length}/${(s.keywords || []).length} ・ ${s.explain}</div></div>`;
+    }
+    if (ok) correct++;
+  });
+  // overall
+  const ratio = correct / total;
+  let comment = '';
+  if (ratio >= 0.85) comment = '<strong style="color:var(--correct-border);">合格レベル!</strong> この大問は完全に押さえました。';
+  else if (ratio >= 0.6) comment = 'もう少しで合格圏。間違えた問題の解説をしっかり読み込もう。';
+  else comment = '基礎の取りこぼしが多いです。<strong>①一問一答</strong>でこの単元の用語をもう一度固めてから再挑戦!';
+  const summary = `<div class="summary"><h3>📊 採点結果</h3>
+    <div class="grade">${correct} / ${total}</div>
+    <div class="meta">正答率 ${Math.round(ratio * 100)}%</div>
+    <div class="comment">${comment}</div>
+  </div>` + detail;
+  // Insert summary at the top
+  const newWrap = document.createElement('div');
+  newWrap.innerHTML = summary;
+  const area = document.getElementById('passage-area');
+  area.insertBefore(newWrap, area.firstChild);
+  newWrap.scrollIntoView({ behavior:'smooth' });
+}
+
+// ==================== ③ ESSAY ====================
+function renderEssays() {
+  const area = document.getElementById('essay-area');
+  area.innerHTML = ESSAYS.map((e, i) => `
+    <div class="qcard">
+      <div class="qhead"><span class="qno">問${i + 1}</span><span class="qtag">短文記述</span></div>
+      <div class="qtext">${e.q}</div>
+      <textarea id="essay-${i}" placeholder="自分の言葉で答えよう"></textarea>
+      <div style="margin-top:10px;text-align:right;">
+        <button class="btn red" onclick="checkEssay(${i})">模範解答と照らし合わせる</button>
+      </div>
+      <div id="essay-fb-${i}"></div>
+    </div>
+  `).join('');
+}
+
+function checkEssay(i) {
+  const e = ESSAYS[i];
+  const v = document.getElementById('essay-' + i).value.trim();
+  const matched = e.keywords.filter(k => v.includes(k));
+  const ok = matched.length >= Math.ceil(e.keywords.length * 0.6) && v.length >= 8;
+  const fb = document.getElementById('essay-fb-' + i);
+  fb.innerHTML = `<div class="feedback ${ok ? 'ok' : 'ng'}">
+    <div class="label">${ok ? '◯ キーワードが入っています!' : '△ 模範解答を確認しよう'}</div>
+    <div class="ans"><strong style="color:var(--blue-pen);">模範解答:</strong> ${e.model}</div>
+    <div class="commentary">キーワード一致: ${matched.length} / ${e.keywords.length} (${e.keywords.join('・')})</div>
+  </div>`;
+}
+
+// ==================== ④ REVIEW ====================
+function renderReview() {
+  const area = document.getElementById('review-area');
+  const wrong = Object.keys(state.wrong);
+  if (wrong.length === 0) {
+    area.innerHTML = '<div style="padding:30px;text-align:center;color:var(--ink-soft);">まちがえた問題はまだありません。<br>①一問一答ドリルを始めてみよう!</div>';
+    return;
+  }
+  area.innerHTML = '<ul class="review-list">' + wrong.map(n => {
+    const t = TERMS.find(x => x.n == n);
+    if (!t) return '';
+    return `<li><span class="num">No.${t.n}</span>${t.clue}<span class="ans">→ ${t.term}</span></li>`;
+  }).join('') + '</ul>';
+}
+
+function clearReview() {
+  if (confirm('復習リストを全部消しますか?')) {
+    state.wrong = {};
+    saveState();
+    renderReview();
+  }
+}
+
+// init
+renderEssays();
+renderReview();
+</script>
+</body>
+</html>
